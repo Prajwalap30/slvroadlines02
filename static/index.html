@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLV Roadlines — Transportation Billing Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <!-- Animated Background Layer -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-aurora orb-1"></div>
+    <div class="bg-aurora orb-2"></div>
+    <div class="bg-aurora orb-3"></div>
+    <canvas id="bg-canvas"></canvas>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- =================================================================== -->
+  <!-- FRONT AUTH DASHBOARD (LOGIN + CREATE ACCOUNT)                       -->
+  <!-- =================================================================== -->
+  <main id="auth-portal" class="auth-portal">
+    <div class="auth-topbar">
+      <div class="brand-pill">
+        <img src="/static/assets/slv-roadlines-logo.png" alt="SLV Roadlines Logo" class="mini-logo" />
+        <span>SLV ROADLINES · Consignment Billing Portal</span>
+      </div>
+      <button type="button" id="auth-fx-toggle" class="btn-ghost btn-sm" title="Toggle Background Animation">
+        <span class="fx-dot"></span> Animation: On
+      </button>
+    </div>
+
+    <section class="auth-grid">
+      <!-- Brand / Info Showcase -->
+      <div class="auth-showcase glass-card">
+        <div class="showcase-logo-frame">
+          <img src="/static/assets/slv-roadlines-logo.png" alt="SLV Roadlines" class="showcase-logo" />
+        </div>
+        <div class="showcase-badge">GST Under RCM Basis · Consignment Management</div>
+        <h1>SLV ROADLINES<br /><span class="gradient-text">Smart Transport Billing</span></h1>
+        <p class="showcase-desc">
+          Generate, edit, preview, and download official SLV Roadlines consignment bills in the exact Excel format—complete with automatic Indian Rupee words, GST state codes, and instant A4 PDF export.
+        </p>
+
+        <div class="showcase-features">
+          <div class="feature-item">
+            <div class="feature-icon">📄</div>
+            <div>
+              <strong>Exact Consignment Format</strong>
+              <span>Matches your Excel template with SLV Roadlines branding &amp; RCM details.</span>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">⚡</div>
+            <div>
+              <strong>Effective Workflow</strong>
+              <span>Saved Consigner/Consignee auto-fill, auto state codes, &amp; 1-click duplicate.</span>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon">📥</div>
+            <div>
+              <strong>View, Edit &amp; Download PDF</strong>
+              <span>Edit past bills anytime, print cleanly, or download crisp A4 PDF invoices.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-footer-meta">
+          <span><strong>GSTIN:</strong> 29DWNPA8908M1ZS</span>
+          <span><strong>Dobaspet:</strong> Bengaluru Rural - 562 111</span>
+          <span><strong>Mob:</strong> 6362710919</span>
+        </div>
+      </div>
+
+      <!-- Auth Form Card (Sign In & Create Account) -->
+      <div class="auth-card glass-card">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" id="tab-login" class="auth-tab active" role="tab" aria-selected="true">
+            Sign In
+          </button>
+          <button type="button" id="tab-signup" class="auth-tab" role="tab" aria-selected="false">
+            Create Account
+          </button>
+        </div>
+
+        <div id="auth-alert" class="alert hidden" role="alert"></div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form" autocomplete="on">
+          <div class="form-head">
+            <h2>Welcome Back</h2>
+            <p>Sign in with your username and password to manage bills.</p>
+          </div>
+
+          <div class="field-group">
+            <label for="login-username">Username</label>
+            <input type="text" id="login-username" name="username" placeholder="Enter your username" required autocomplete="username" />
+          </div>
+
+          <div class="field-group">
+            <label for="login-password">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="login-password" name="password" placeholder="Enter your password" required autocomplete="current-password" />
+              <button type="button" class="toggle-pw" data-target="login-password" aria-label="Show password">Show</button>
+            </div>
+          </div>
+
+          <button type="submit" id="login-submit" class="btn-primary btn-block">
+            Sign In to Dashboard
+          </button>
+
+          <p class="auth-switch-hint">
+            New to SLV Roadlines Billing?
+            <button type="button" class="link-btn" id="goto-signup">Create an account</button>
+          </p>
+        </form>
+
+        <!-- Sign Up / Create Account Form -->
+        <form id="signup-form" class="auth-form hidden" autocomplete="off">
+          <div class="form-head">
+            <h2>Create Account</h2>
+            <p>Set up your credentials to start generating transportation bills.</p>
+          </div>
+
+          <div class="field-group">
+            <label for="signup-fullname">Full Name</label>
+            <input type="text" id="signup-fullname" name="full_name" placeholder="e.g. Arun Kumar M" required minlength="2" />
+          </div>
+
+          <div class="form-row-2">
+            <div class="field-group">
+              <label for="signup-username">Username</label>
+              <input type="text" id="signup-username" name="username" placeholder="e.g. arunkumar" required minlength="3" />
+            </div>
+            <div class="field-group">
+              <label for="signup-email">Email (Optional)</label>
+              <input type="email" id="signup-email" name="email" placeholder="name@example.com" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field-group">
+              <label for="signup-password">Password</label>
+              <div class="password-wrap">
+                <input type="password" id="signup-password" name="password" placeholder="Min 4 characters" required minlength="4" />
+                <button type="button" class="toggle-pw" data-target="signup-password" aria-label="Show password">Show</button>
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="signup-confirm">Confirm Password</label>
+              <div class="password-wrap">
+                <input type="password" id="signup-confirm" name="confirm" placeholder="Re-enter password" required minlength="4" />
+                <button type="button" class="toggle-pw" data-target="signup-confirm" aria-label="Show password">Show</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" id="signup-submit" class="btn-primary btn-block">
+            Create Account
+          </button>
+
+          <p class="auth-switch-hint">
+            Already have an account?
+            <button type="button" class="link-btn" id="goto-login">Sign In here</button>
+          </p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- AUTHENTICATED APPLICATION SHELL                                     -->
+  <!-- =================================================================== -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="navbar glass-nav">
+      <div class="nav-left">
+        <img src="/static/assets/slv-roadlines-logo.png" alt="SLV Roadlines" class="nav-logo" />
+        <div class="nav-brand">
+          <strong>SLV ROADLINES</strong>
+          <span>Transport Billing System</span>
+        </div>
+      </div>
+
+      <nav class="nav-center" aria-label="Main navigation">
+        <button type="button" id="nav-dashboard" class="nav-pill active">
+          Bills Dashboard
+        </button>
+        <button type="button" id="nav-new-bill" class="nav-pill accent">
+          + Generate New Bill
+        </button>
+      </nav>
+
+      <div class="nav-right">
+        <button type="button" id="app-fx-toggle" class="btn-ghost btn-sm" title="Toggle Background Animation">
+          <span class="fx-dot"></span> FX
+        </button>
+        <div class="user-badge" id="user-badge">
+          <span class="user-avatar" id="user-avatar">A</span>
+          <div class="user-meta">
+            <strong id="user-fullname">User</strong>
+            <small id="user-handle">@user</small>
+          </div>
+        </div>
+        <button type="button" id="logout-btn" class="btn-outline btn-sm">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- ----------------------------------------------------------------- -->
+    <!-- VIEW 1: BILLS DASHBOARD                                           -->
+    <!-- ----------------------------------------------------------------- -->
+    <section id="view-dashboard" class="workspace-view">
+      <div class="page-header">
+        <div>
+          <h1>Consignment Bills Dashboard</h1>
+          <p class="muted-text">Manage all SLV Roadlines bills — view, edit, duplicate, print, or download PDFs.</p>
+        </div>
+        <button type="button" id="hero-new-bill-btn" class="btn-primary btn-lg">
+          + Generate New Bill
+        </button>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card glass-card">
+          <span class="kpi-label">Total Bills</span>
+          <strong class="kpi-value" id="kpi-total-bills">0</strong>
+          <span class="kpi-sub">Saved consignments</span>
+        </div>
+        <div class="kpi-card glass-card">
+          <span class="kpi-label">Gross Billing Value</span>
+          <strong class="kpi-value" id="kpi-total-gross">Rs. 0</strong>
+          <span class="kpi-sub">Cumulative gross total</span>
+        </div>
+        <div class="kpi-card glass-card">
+          <span class="kpi-label">Total Weight Carried</span>
+          <strong class="kpi-value" id="kpi-total-weight">0 KGS</strong>
+          <span class="kpi-sub">Across all consignments</span>
+        </div>
+        <div class="kpi-card glass-card">
+          <span class="kpi-label">Next Consignment No.</span>
+          <strong class="kpi-value" id="kpi-next-no">#1</strong>
+          <span class="kpi-sub">Auto-assigned sequence</span>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="ledger-card glass-card">
+        <div class="ledger-toolbar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input
+              type="search"
+              id="bill-search"
+              placeholder="Search by Consignment No, Consigner, Consignee, EWB No, or Delivery Source..."
+            />
+          </div>
+          <button type="button" id="refresh-bills-btn" class="btn-ghost btn-sm">Refresh</button>
+        </div>
+
+        <div class="table-scroll">
+          <table class="bills-table">
+            <thead>
+              <tr>
+                <th>Consignment No</th>
+                <th>Date</th>
+                <th>Consigner</th>
+                <th>Consignee</th>
+                <th>Weight (KGS)</th>
+                <th>Gross Total (Rs.)</th>
+                <th>EWB / Delivery</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bills-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="empty-bills-state" class="empty-state hidden">
+          <img src="/static/assets/slv-roadlines-logo.png" alt="SLV Roadlines" class="empty-logo" />
+          <h3>No Consignment Bills Yet</h3>
+          <p>Generate your first SLV Roadlines bill matching your Excel sheet format with one click.</p>
+          <button type="button" id="empty-new-bill-btn" class="btn-primary">+ Generate First Bill</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ----------------------------------------------------------------- -->
+    <!-- VIEW 2: GENERATE / EDIT CONSIGNMENT BILL (EXACT EXCEL SHEET UI)   -->
+    <!-- ----------------------------------------------------------------- -->
+    <section id="view-editor" class="workspace-view hidden">
+      <div class="editor-topbar glass-card">
+        <div class="editor-title-wrap">
+          <button type="button" id="back-to-dashboard" class="btn-ghost btn-sm">← Back</button>
+          <div>
+            <h2 id="editor-heading">Generate New Consignment Bill</h2>
+            <span class="muted-text" id="editor-subheading">Exact SLV Roadlines Excel Format · Live Calculations</span>
+          </div>
+        </div>
+
+        <div class="editor-quick-tools">
+          <select id="pick-consigner" class="quick-select" title="Auto-fill from saved Consigners">
+            <option value="">Quick Pick Consigner...</option>
+          </select>
+          <select id="pick-consignee" class="quick-select" title="Auto-fill from saved Consignees">
+            <option value="">Quick Pick Consignee...</option>
+          </select>
+          <button type="button" id="load-sample-btn" class="btn-outline btn-sm" title="Fill with the sample from your Excel sheet">
+            Load Excel Sample
+          </button>
+          <button type="button" id="toggle-company-settings" class="btn-ghost btn-sm" title="Edit SLV Roadlines header or bank defaults">
+            Company / Bank Info
+          </button>
+          <button type="button" id="top-save-bill-btn" class="btn-primary btn-sm">
+            Save to Dashboard
+          </button>
+        </div>
+      </div>
+
+      <!-- Optional Collapsible Company & Bank Settings Drawer -->
+      <div id="company-settings-drawer" class="glass-card settings-drawer hidden">
+        <div class="settings-grid">
+          <div class="field-group">
+            <label for="f-company-name">Company Name</label>
+            <input type="text" id="f-company-name" value="SLV ROADLINES" />
+          </div>
+          <div class="field-group">
+            <label for="f-our-gstin">Our GSTIN</label>
+            <input type="text" id="f-our-gstin" value="29DWNPA8908M1ZS" />
+          </div>
+          <div class="field-group">
+            <label for="f-company-email">Email</label>
+            <input type="text" id="f-company-email" value="Arunkumarm0919@gmail.com" />
+          </div>
+          <div class="field-group">
+            <label for="f-company-mobile">Mobile No</label>
+            <input type="text" id="f-company-mobile" value="6362710919" />
+          </div>
+          <div class="field-group">
+            <label for="f-addr1">Address Line 1</label>
+            <input type="text" id="f-addr1" value="2Nd Floor, Building No. 251/365/288/21 Madhugiri Road," />
+          </div>
+          <div class="field-group">
+            <label for="f-addr2">Address Line 2</label>
+            <input type="text" id="f-addr2" value="Near Canara Bank, Dobaspet Industrial Area, Bengaluru Rural- 562 111." />
+          </div>
+          <div class="field-group">
+            <label for="f-rcm-banner">RCM Banner Text</label>
+            <input type="text" id="f-rcm-banner" value="GST PAYABLE BY CUSTOMER UNDER RCM BASIS" />
+          </div>
+          <div class="field-group">
+            <label for="f-our-state">Our State / Code</label>
+            <div class="inline-pair">
+              <input type="text" id="f-our-state" value="Karnataka" />
+              <input type="text" id="f-our-state-code" value="29" class="code-input" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="f-bank-name">Bank A/C Name</label>
+            <input type="text" id="f-bank-name" value="SLV ROADLINES" />
+          </div>
+          <div class="field-group">
+            <label for="f-bank-ac">Bank A/C No.</label>
+            <input type="text" id="f-bank-ac" value="50200125710826" />
+          </div>
+          <div class="field-group">
+            <label for="f-bank-ifsc">IFSC Code</label>
+            <input type="text" id="f-bank-ifsc" value="HDFC0002736" />
+          </div>
+          <div class="field-group">
+            <label for="f-bank-branch">Branch &amp; Jurisdiction</label>
+            <div class="inline-pair">
+              <input type="text" id="f-bank-branch" value="DOBBASPET" />
+              <input type="text" id="f-jurisdiction" value="Subject to Bangalore Jurisdiction" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Excel-Matched Consignment Sheet -->
+      <form id="bill-form" class="sheet-wrapper">
+        <div class="excel-sheet">
+          <!-- Row 2-5: Logo + Company Header -->
+          <div class="sheet-header-row">
+            <div class="sheet-logo-cell">
+              <img src="/static/assets/slv-roadlines-logo.png" alt="SLV Roadlines Photo" class="sheet-logo-img" />
+            </div>
+            <div class="sheet-company-cell">
+              <div class="sheet-company-title" id="disp-company-name">SLV ROADLINES</div>
+              <div class="sheet-company-line" id="disp-addr1">2Nd Floor, Building No. 251/365/288/21 Madhugiri Road,</div>
+              <div class="sheet-company-line" id="disp-addr2">Near Canara Bank, Dobaspet Industrial Area, Bengaluru Rural- 562 111.</div>
+              <div class="sheet-company-contact">
+                <span><strong>E MAIL:</strong> <span id="disp-email">Arunkumarm0919@gmail.com</span></span>
+                <span><strong>MOB no :</strong> <span id="disp-mobile">6362710919</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 6: RCM Banner -->
+          <div class="sheet-rcm-banner" id="disp-rcm-banner">
+            GST PAYABLE BY CUSTOMER UNDER RCM BASIS
+          </div>
+
+          <!-- Row 7-9: GSTIN + Consignment No / Date -->
+          <table class="sheet-table meta-grid-table">
+            <tbody>
+              <tr>
+                <td colspan="2" class="bold-cell">
+                  OUR GSTIN: <span id="disp-our-gstin">29DWNPA8908M1ZS</span>
+                </td>
+                <td colspan="2" class="muted-cell">Official Consignment Bill</td>
+              </tr>
+              <tr>
+                <td class="label-cell">State:</td>
+                <td id="disp-our-state">Karnataka</td>
+                <td class="label-cell">CONSIGNMENT NO :</td>
+                <td>
+                  <input type="text" id="f-consignment-no" class="sheet-input bold-input" placeholder="e.g. 1" required />
+                </td>
+              </tr>
+              <tr>
+                <td class="label-cell">State Code:</td>
+                <td id="disp-our-state-code">29</td>
+                <td class="label-cell">CONSIGNMENT Date:</td>
+                <td>
+                  <div class="date-picker-wrap">
+                    <input type="text" id="f-consignment-date" class="sheet-input" placeholder="DD/MM/YYYY" required />
+                    <span class="calendar-btn no-print" title="Select date from calendar">
+                      📅
+                      <input type="date" id="f-consignment-date-picker" class="native-date-overlay" aria-label="Select Consignment Date" />
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Row 10-18: Details of Consigner & Details of Consignee -->
+          <table class="sheet-table party-grid-table">
+            <thead>
+              <tr>
+                <th colspan="2">Details of Consigner</th>
+                <th colspan="2">Details of Consignee</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="label-cell">Name</td>
+                <td><input type="text" id="f-consigner-name" class="sheet-input bold-input" placeholder="Consigner company / party name" required /></td>
+                <td class="label-cell">Name</td>
+                <td><input type="text" id="f-consignee-name" class="sheet-input bold-input" placeholder="Consignee company / party name" required /></td>
+              </tr>
+              <tr>
+                <td class="label-cell">Address</td>
+                <td><textarea id="f-consigner-address" class="sheet-textarea" rows="3" placeholder="Street, Area, City - PIN"></textarea></td>
+                <td class="label-cell">Address</td>
+                <td><textarea id="f-consignee-address" class="sheet-textarea" rows="3" placeholder="Street, Area, City - PIN"></textarea></td>
+              </tr>
+              <tr>
+                <td class="label-cell">State</td>
+                <td><input type="text" id="f-consigner-state" class="sheet-input" placeholder="e.g. KARNATAKA" /></td>
+                <td class="label-cell">State</td>
+                <td><input type="text" id="f-consignee-state" class="sheet-input" placeholder="e.g. ANDHRA PRADESH" /></td>
+              </tr>
+              <tr>
+                <td class="label-cell">Code:</td>
+                <td><input type="text" id="f-consigner-code" class="sheet-input" placeholder="e.g. 29" /></td>
+                <td class="label-cell">Code:</td>
+                <td><input type="text" id="f-consignee-code" class="sheet-input" placeholder="e.g. 37" /></td>
+              </tr>
+              <tr>
+                <td class="label-cell">GSTIN:</td>
+                <td><input type="text" id="f-consigner-gstin" class="sheet-input mono-input" placeholder="15-digit GSTIN" /></td>
+                <td class="label-cell">GSTIN:</td>
+                <td><input type="text" id="f-consignee-gstin" class="sheet-input mono-input" placeholder="15-digit GSTIN" /></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Row 19-29: Particulars Table -->
+          <table class="sheet-table items-grid-table">
+            <thead>
+              <tr>
+                <th class="col-sl">SL No.</th>
+                <th class="col-part">Particulars</th>
+                <th class="col-wt">WEIGHT KGS.</th>
+                <th class="col-amt">Amount<br />(In Rs.)</th>
+                <th class="col-act no-print"></th>
+              </tr>
+            </thead>
+            <tbody id="items-tbody"></tbody>
+          </table>
+          <div class="items-add-bar no-print">
+            <button type="button" id="add-item-row" class="btn-outline btn-xs">+ Add Particular Row</button>
+            <span class="muted-small">Totals and Amount in Words update automatically as you type.</span>
+          </div>
+
+          <!-- Row 30-36: Totals, Words & EWB / Value of Goods / Delivery Source -->
+          <table class="sheet-table totals-grid-table">
+            <tbody>
+              <tr>
+                <td colspan="2" rowspan="4" class="words-cell">
+                  <div class="words-header">
+                    <strong>Amount in Words :</strong>
+                    <label class="auto-words-toggle no-print">
+                      <input type="checkbox" id="auto-words-check" checked /> Auto
+                    </label>
+                  </div>
+                  <textarea id="f-amount-words" class="sheet-textarea words-textarea" rows="3" placeholder="Amount in Indian Rupees"></textarea>
+                </td>
+                <td class="label-cell">Net Amount</td>
+                <td class="num-cell bold-cell" id="disp-net-amount">0</td>
+              </tr>
+              <tr>
+                <td class="label-cell">Add: P &amp; F Charges</td>
+                <td><input type="number" step="0.01" min="0" id="f-pf-charges" class="sheet-input num-input" placeholder="0" /></td>
+              </tr>
+              <tr>
+                <td class="label-cell">Add: Other Charges</td>
+                <td><input type="number" step="0.01" min="0" id="f-other-charges" class="sheet-input num-input" placeholder="0" /></td>
+              </tr>
+              <tr class="gross-row">
+                <td class="label-cell">Gross Amt.Total</td>
+                <td class="num-cell bold-cell" id="disp-gross-amount">0</td>
+              </tr>
+              <tr>
+                <td class="label-cell">EWB NO:</td>
+                <td><input type="text" id="f-ewb-no" class="sheet-input" placeholder="E-Way Bill Number" /></td>
+                <td class="label-cell" rowspan="3">Delivery Source:</td>
+                <td rowspan="3"><textarea id="f-delivery-source" class="sheet-textarea" rows="3" placeholder="Origin / Destination / Vehicle No."></textarea></td>
+              </tr>
+              <tr>
+                <td class="label-cell">VALID UP TO :</td>
+                <td>
+                  <div class="date-picker-wrap">
+                    <input type="text" id="f-valid-up-to" class="sheet-input" placeholder="DD/MM/YYYY" />
+                    <span class="calendar-btn no-print" title="Select date from calendar">
+                      📅
+                      <input type="date" id="f-valid-up-to-picker" class="native-date-overlay" aria-label="Select Valid Up To Date" />
+                    </span>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="label-cell">VALUE OF GOODS Rs.:</td>
+                <td><input type="text" id="f-value-of-goods" class="sheet-input num-input" placeholder="e.g. 1395635" /></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Row 37-43: Bank Details & Signatory -->
+          <table class="sheet-table footer-grid-table">
+            <tbody>
+              <tr>
+                <td class="bank-cell">
+                  <div class="bold-cell">OUR BANK DETAILS</div>
+                  <div><strong>NAME &nbsp;&nbsp;&nbsp;&nbsp;:</strong> <span id="disp-bank-name">SLV ROADLINES</span></div>
+                  <div><strong>A/C NO. :</strong> <span id="disp-bank-ac">50200125710826</span></div>
+                  <div><strong>IFSC. &nbsp;&nbsp;&nbsp;&nbsp;:</strong> <span id="disp-bank-ifsc">HDFC0002736</span></div>
+                  <div><strong>BRANCH :</strong> <span id="disp-bank-branch">DOBBASPET</span></div>
+                </td>
+                <td class="sign-cell">
+                  <div class="bold-cell">For <span id="disp-sign-company">SLV ROADLINES</span></div>
+                  <div class="sign-space"></div>
+                  <div class="bold-cell">Proprietor/ Authorised Signatory</div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="2" class="bold-cell" id="disp-jurisdiction">Subject to Bangalore Jurisdiction</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Sticky Bottom Action Bar -->
+        <div class="editor-submit-bar glass-card">
+          <button type="button" id="cancel-edit-btn" class="btn-ghost">Cancel</button>
+          <div class="submit-actions">
+            <button type="submit" id="save-bill-btn" class="btn-primary">Save Bill to Dashboard</button>
+            <button type="button" id="save-download-btn" class="btn-accent">Save &amp; Download PDF</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- VIEW BILL MODAL (EXACT PRINT/PREVIEW SHEET)                         -->
+  <!-- =================================================================== -->
+  <div id="view-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="view-modal-title">
+    <div class="modal-shell">
+      <div class="modal-toolbar no-print">
+        <div class="modal-title-group">
+          <h3 id="view-modal-title">Consignment Bill Preview</h3>
+          <span id="view-modal-subtitle" class="muted-small"></span>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="modal-edit-btn" class="btn-outline btn-sm">Edit Bill</button>
+          <button type="button" id="modal-print-btn" class="btn-outline btn-sm">Print</button>
+          <button type="button" id="modal-download-btn" class="btn-primary btn-sm">Download PDF</button>
+          <button type="button" id="modal-close-btn" class="btn-ghost btn-sm">✕ Close</button>
+        </div>
+      </div>
+      <div id="view-sheet-container" class="modal-sheet-scroll"></div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- DELETE CONFIRMATION MODAL                                           -->
+  <!-- =================================================================== -->
+  <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="confirm-dialog glass-card">
+      <h3>Delete Consignment Bill?</h3>
+      <p id="delete-modal-text">Are you sure you want to delete this bill? This cannot be undone.</p>
+      <div class="confirm-actions">
+        <button type="button" id="delete-cancel-btn" class="btn-ghost">Cancel</button>
+        <button type="button" id="delete-confirm-btn" class="btn-danger">Delete Bill</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
