@@ -22,6 +22,7 @@ slv zip.zip
 .DS_Store
 Thumbs.db
 
-# Netlify build output and local state
+# Netlify / Vercel build output and local state
 dist/
 .netlify/
+.vercel/

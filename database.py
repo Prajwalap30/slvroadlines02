@@ -9,11 +9,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-DB_PATH = (
-    Path(os.environ["SLV_DB_PATH"])
-    if os.environ.get("SLV_DB_PATH", "").strip()
-    else Path(__file__).resolve().parent / "slv_billing.db"
-)
+def _default_db_path() -> Path:
+    env_path = os.environ.get("SLV_DB_PATH", "").strip()
+    if env_path:
+        return Path(env_path)
+    if os.environ.get("VERCEL"):
+        return Path("/tmp/slv_billing.db")
+    return Path(__file__).resolve().parent / "slv_billing.db"
+
+
+DB_PATH = _default_db_path()
 
 
 def get_connection() -> sqlite3.Connection:

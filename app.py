@@ -33,7 +33,11 @@ def _load_or_create_secret() -> str:
         if val:
             return val
     secret = secrets.token_urlsafe(48)
-    SECRET_FILE.write_text(secret, encoding="utf-8")
+    try:
+        SECRET_FILE.write_text(secret, encoding="utf-8")
+    except OSError:
+        # Read-only deployment filesystem (e.g. serverless)
+        pass
     return secret
 
 
@@ -198,6 +202,10 @@ def serve_index() -> FileResponse:
 
 @app.get("/api/health")
 def health() -> dict[str, str]:
+    # Serverless platforms like Vercel have read-only/ephemeral filesystems for SQLite;
+    # signal the frontend to use persistent browser storage unless SLV_DB_PATH is configured.
+    if os.environ.get("VERCEL") and not os.environ.get("SLV_DB_PATH", "").strip():
+        return {"status": "static", "mode": "browser"}
     return {"status": "ok", "mode": "server"}
 
 
