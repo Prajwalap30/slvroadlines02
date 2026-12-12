@@ -22,5 +22,6 @@ slv zip.zip
 .DS_Store
 Thumbs.db
 
-# Netlify build output
+# Netlify build output and local state
 dist/
+.netlify/
