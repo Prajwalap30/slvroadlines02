@@ -196,6 +196,11 @@ def serve_index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@app.get("/api/health")
+def health() -> dict[str, str]:
+    return {"status": "ok", "mode": "server"}
+
+
 @app.post("/api/auth/register", status_code=status.HTTP_201_CREATED)
 def register(body: RegisterRequest) -> dict[str, Any]:
     clean_username = body.username.strip()

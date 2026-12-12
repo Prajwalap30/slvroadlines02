@@ -1,4 +1,5 @@
 import { initAnimatedBackground } from "/static/js/bg-animation.js";
+import { localApiFetch } from "/static/js/local-backend.js";
 import {
   escapeHtml,
   formatIndianCurrency,
@@ -23,7 +24,34 @@ const state = {
   deletingBillId: null,
   bgController: null,
   fxEnabled: true,
+  localMode: null,
 };
+
+let backendDetectPromise = null;
+
+async function detectBackendMode() {
+  if (state.localMode !== null) return state.localMode;
+  if (!backendDetectPromise) {
+    backendDetectPromise = (async () => {
+      try {
+        const res = await fetch("/api/health", { cache: "no-store" });
+        const ct = res.headers.get("content-type") || "";
+        if (res.ok && ct.includes("application/json")) {
+          const data = await res.json();
+          if (data && data.status === "ok") {
+            state.localMode = false;
+            return false;
+          }
+        }
+      } catch {
+        // Static hosting (Netlify / GitHub Pages) or offline
+      }
+      state.localMode = true;
+      return true;
+    })();
+  }
+  return backendDetectPromise;
+}
 
 // ---------------------------------------------------------------------------
 // DOM Helpers & Toast
@@ -43,12 +71,26 @@ function showToast(message, type = "info") {
 }
 
 async function apiFetch(url, options = {}) {
+  await detectBackendMode();
   const headers = { ...(options.headers || {}) };
   if (state.token) {
     headers["Authorization"] = `Bearer ${state.token}`;
   }
   if (options.body && !(options.body instanceof FormData)) {
     headers["Content-Type"] = "application/json";
+  }
+
+  if (state.localMode) {
+    try {
+      return await localApiFetch(url, { ...options, headers });
+    } catch (err) {
+      if (err.status === 401 && state.user) {
+        handleLogout(false);
+        showToast("Session expired. Please sign in again.", "error");
+        throw new Error("Session expired");
+      }
+      throw err;
+    }
   }
 
   const res = await fetch(url, { ...options, headers });
@@ -931,12 +973,42 @@ function closeViewModal() {
 
 async function downloadBillPdf(billId, consignmentNo) {
   try {
+    await detectBackendMode();
+    const safeNo = String(consignmentNo || billId).replace(/[^a-zA-Z0-9_-]/g, "");
+
+    if (state.localMode) {
+      let bill = state.bills.find((b) => b.id === billId);
+      if (!bill) {
+        const res = await apiFetch(`/api/bills/${billId}`);
+        const data = await res.json();
+        bill = data.bill;
+      }
+      if (!bill) {
+        throw new Error("Bill not found.");
+      }
+      if (!state.viewingBill || state.viewingBill.id !== bill.id) {
+        openViewModal(bill);
+      }
+      const prevTitle = document.title;
+      document.title = `SLV_Consignment_Bill_${safeNo || billId}`;
+      const restoreTitle = () => {
+        document.title = prevTitle;
+        window.removeEventListener("afterprint", restoreTitle);
+      };
+      window.addEventListener("afterprint", restoreTitle);
+      showToast("Choose 'Save as PDF' in the print dialog to save your A4 PDF.", "info");
+      setTimeout(() => {
+        window.print();
+        setTimeout(restoreTitle, 2000);
+      }, 150);
+      return;
+    }
+
     showToast("Generating PDF bill...", "info");
     const res = await apiFetch(`/api/bills/${billId}/pdf`);
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    const safeNo = String(consignmentNo || billId).replace(/[^a-zA-Z0-9_-]/g, "");
     a.href = url;
     a.download = `SLV_Consignment_Bill_${safeNo || billId}.pdf`;
     document.body.appendChild(a);

@@ -1,0 +1,6 @@
+[build]
+  command = "rm -rf dist && mkdir -p dist/static && cp -r static/assets static/css static/js dist/static/ && cp static/index.html dist/static/index.html && cp static/index.html dist/index.html"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"

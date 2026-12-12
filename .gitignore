@@ -21,3 +21,6 @@ slv zip.zip
 # OS
 .DS_Store
 Thumbs.db
+
+# Netlify build output
+dist/
